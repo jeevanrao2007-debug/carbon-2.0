@@ -7,9 +7,9 @@ import { DEFAULT_USER_PROFILE } from "../../constants";
 // Mock motion to prevent animation delays in tests
 vi.mock("motion/react", () => ({
   motion: {
-    div: ({ children, className }: any) => <div className={className}>{children}</div>,
+    div: ({ children, className }: Record<string, unknown>) => <div className={className as string}>{children as React.ReactNode}</div>,
   },
-  AnimatePresence: ({ children }: any) => <>{children}</>,
+  AnimatePresence: ({ children }: Record<string, unknown>) => <>{children as React.ReactNode}</>,
 }));
 
 describe("AssessmentQuiz Component", () => {

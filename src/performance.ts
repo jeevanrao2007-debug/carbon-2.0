@@ -52,28 +52,25 @@ export const performanceMetrics: WebVitals = {};
  */
 export function initWebVitalsTracking(): void {
   // Dynamic import to avoid blocking app startup if library unavailable
-  import("web-vitals").then(({ getCLS, getFID, getFCP, getLCP, getTTFB }) => {
+  import("web-vitals").then(({ onCLS, onFCP, onLCP, onTTFB, onINP }) => {
     // LCP: Largest Contentful Paint
-    getLCP((metric) => {
+    onLCP((metric) => {
       performanceMetrics.LCP = metric.value;
       if (metric.value > 2500) {
         console.warn(`⚠️ LCP is high: ${metric.value}ms (target: ≤2500ms)`);
       }
     });
 
-    // INP: Interaction to Next Paint (replaces FID in newer browsers)
-    if (typeof performance !== "undefined" && performance.measure) {
-      // Fallback to FID if INP not available
-      getFID((metric) => {
-        performanceMetrics.INP = metric.value;
-        if (metric.value > 200) {
-          console.warn(`⚠️ FID is high: ${metric.value}ms (target: ≤200ms)`);
-        }
-      });
-    }
+    // INP: Interaction to Next Paint (replaces FID in web-vitals v3+)
+    onINP((metric) => {
+      performanceMetrics.INP = metric.value;
+      if (metric.value > 200) {
+        console.warn(`⚠️ INP is high: ${metric.value}ms (target: ≤200ms)`);
+      }
+    });
 
     // CLS: Cumulative Layout Shift
-    getCLS((metric) => {
+    onCLS((metric) => {
       performanceMetrics.CLS = metric.value;
       if (metric.value > 0.1) {
         console.warn(`⚠️ CLS is high: ${metric.value} (target: ≤0.1)`);
@@ -81,7 +78,7 @@ export function initWebVitalsTracking(): void {
     });
 
     // FCP: First Contentful Paint
-    getFCP((metric) => {
+    onFCP((metric) => {
       performanceMetrics.FCP = metric.value;
       if (metric.value > 1800) {
         console.warn(`⚠️ FCP is high: ${metric.value}ms (target: ≤1800ms)`);
@@ -89,7 +86,7 @@ export function initWebVitalsTracking(): void {
     });
 
     // TTFB: Time to First Byte
-    getTTFB((metric) => {
+    onTTFB((metric) => {
       performanceMetrics.TTFB = metric.value;
       if (metric.value > 600) {
         console.warn(`⚠️ TTFB is high: ${metric.value}ms (target: ≤600ms)`);

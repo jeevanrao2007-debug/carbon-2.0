@@ -11,7 +11,7 @@ import App from "./App";
 
 // Mock child components to isolate routing and state management
 vi.mock("./components/LandingView", () => ({
-  default: ({ onStartQuiz }: any) => React.createElement(
+  default: ({ onStartQuiz }: { onStartQuiz: () => void }) => React.createElement(
     "div",
     { "data-testid": "landing-view" },
     React.createElement("h1", null, "Welcome to Carbon Compass"),
@@ -24,7 +24,7 @@ vi.mock("./components/LandingView", () => ({
 }));
 
 vi.mock("./components/AssessmentQuiz", () => ({
-  default: ({ onComplete, initialProfile }: any) => React.createElement(
+  default: ({ onComplete, initialProfile }: { onComplete: (p: any) => void, initialProfile?: any }) => React.createElement(
     "div",
     { "data-testid": "quiz-view" },
     React.createElement("h1", null, "Green Audit"),
@@ -51,7 +51,7 @@ vi.mock("./components/AssessmentQuiz", () => ({
 }));
 
 vi.mock("./components/DashboardView", () => ({
-  default: ({ profile, onNavigateToQuiz, onNavigateToSim }: any) => React.createElement(
+  default: ({ profile, onNavigateToQuiz, onNavigateToSim }: { profile: any, onNavigateToQuiz: () => void, onNavigateToSim: () => void }) => React.createElement(
     "div",
     { "data-testid": "dashboard-view" },
     React.createElement("h1", null, "Dashboard Console"),
@@ -62,7 +62,7 @@ vi.mock("./components/DashboardView", () => ({
 }));
 
 vi.mock("./components/SimulatorView", () => ({
-  default: ({ profile, onNavigateToDashboard }: any) => React.createElement(
+  default: ({ profile, onNavigateToDashboard }: { profile: any, onNavigateToDashboard: () => void }) => React.createElement(
     "div",
     { "data-testid": "simulator-view" },
     React.createElement("h1", null, "Climate Sandbox"),
@@ -71,7 +71,7 @@ vi.mock("./components/SimulatorView", () => ({
 }));
 
 vi.mock("./components/CoachView", () => ({
-  default: ({ profile }: any) => React.createElement(
+  default: ({ profile }: { profile: any }) => React.createElement(
     "div",
     { "data-testid": "coach-view" },
     React.createElement("h1", null, "AI Green Coach")
@@ -79,7 +79,7 @@ vi.mock("./components/CoachView", () => ({
 }));
 
 vi.mock("./components/MissionsView", () => ({
-  default: ({ missions }: any) => React.createElement(
+  default: ({ missions }: { missions: any }) => React.createElement(
     "div",
     { "data-testid": "missions-view" },
     React.createElement("h1", null, "Weekly Challenges")
@@ -87,7 +87,7 @@ vi.mock("./components/MissionsView", () => ({
 }));
 
 vi.mock("./components/CommunityView", () => ({
-  default: ({ leaderboard }: any) => React.createElement(
+  default: ({ leaderboard }: { leaderboard: any }) => React.createElement(
     "div",
     { "data-testid": "community-view" },
     React.createElement("h1", null, "Community Hub")

@@ -9,6 +9,7 @@ import { motion } from "motion/react";
 
 interface SimulatorViewProps {
   profile: UserProfile;
+  onNavigateToDashboard?: () => void;
 }
 
 export default function SimulatorView({ profile }: SimulatorViewProps) {

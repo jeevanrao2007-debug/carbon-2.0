@@ -5,7 +5,7 @@ import App from "../../App";
 
 // Mock the heavy components to isolate App routing logic
 vi.mock("../LandingView", () => ({
-  default: ({ onStartQuiz }: any) => (
+  default: ({ onStartQuiz }: { onStartQuiz: () => void }) => (
     <div data-testid="landing-view">
       <button onClick={onStartQuiz}>Start 60-Second Carbon Check</button>
     </div>
@@ -13,7 +13,7 @@ vi.mock("../LandingView", () => ({
 }));
 
 vi.mock("../AssessmentQuiz", () => ({
-  default: ({ onComplete }: any) => (
+  default: ({ onComplete }: { onComplete: (p: any) => void }) => (
     <div data-testid="quiz-view">
       <button onClick={() => onComplete({
         carbonFootprint: 1000,

@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { Smile, Users, Heart, Share2, Sparkles, MapPin, Trees, Info, ShieldCheck, DollarSign, Compass, MessageSquare } from "lucide-react";
-import { motion } from "motion/react";
+import { Heart, Info } from "lucide-react";
+import { LeaderboardEntry } from "../types";
 
 interface CommunityViewProps {
-  leaderboard?: any;
+  leaderboard?: LeaderboardEntry[];
+  userCity?: string;
   userKarmaPoints?: number;
   userReductionKg?: number;
 }

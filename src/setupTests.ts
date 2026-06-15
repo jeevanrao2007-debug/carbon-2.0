@@ -6,14 +6,14 @@ window.IntersectionObserver = class IntersectionObserver {
   observe() {}
   unobserve() {}
   disconnect() {}
-} as any;
+} as unknown as typeof IntersectionObserver;
 
 // Polyfill for ResizeObserver
 window.ResizeObserver = class ResizeObserver {
   observe() {}
   unobserve() {}
   disconnect() {}
-} as any;
+} as unknown as typeof ResizeObserver;
 
 // Mock window.scrollTo
 window.scrollTo = vi.fn();

@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import CoachView from "../../CoachView";
+import CoachView from "../CoachView";
 import { UserProfile } from "../../types";
 
 /**
@@ -29,18 +29,18 @@ global.fetch = vi.fn();
 describe("CoachView Component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    (global.fetch as any).mockReset();
+    (global.fetch as unknown as ReturnType<typeof vi.fn>).mockReset();
   });
 
   describe("Rendering", () => {
     it("renders coach interface with chat area", () => {
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       expect(screen.getByText(/coach|sustainability|ai/i)).toBeInTheDocument();
     });
 
     it("displays suggested questions initially", () => {
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       // Should have suggested prompts/questions
       const suggestions = screen.queryAllByRole("button");
@@ -48,14 +48,14 @@ describe("CoachView Component", () => {
     });
 
     it("has message input field", () => {
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox") || screen.getByPlaceholderText(/message|type|ask/i);
       expect(input).toBeInTheDocument();
     });
 
     it("has send button", () => {
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const sendButton = screen.getByRole("button", { name: /send|submit/i });
       expect(sendButton).toBeInTheDocument();
@@ -65,7 +65,7 @@ describe("CoachView Component", () => {
   describe("Chat Functionality", () => {
     it("allows typing a message", async () => {
       const user = userEvent.setup();
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox");
       await user.type(input, "How can I reduce my transport emissions?");
@@ -75,7 +75,7 @@ describe("CoachView Component", () => {
 
     it("sends message when send button clicked", async () => {
       const user = userEvent.setup();
-      (global.fetch as any).mockResolvedValueOnce({
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           role: "assistant",
@@ -84,7 +84,7 @@ describe("CoachView Component", () => {
         }),
       });
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox");
       const sendButton = screen.getByRole("button", { name: /send/i });
@@ -106,7 +106,7 @@ describe("CoachView Component", () => {
 
     it("sends message with Enter key", async () => {
       const user = userEvent.setup();
-      (global.fetch as any).mockResolvedValueOnce({
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           role: "assistant",
@@ -115,7 +115,7 @@ describe("CoachView Component", () => {
         }),
       });
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox");
       await user.type(input, "Test message{Enter}");
@@ -127,7 +127,7 @@ describe("CoachView Component", () => {
 
     it("clears input after sending", async () => {
       const user = userEvent.setup();
-      (global.fetch as any).mockResolvedValueOnce({
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           role: "assistant",
@@ -136,7 +136,7 @@ describe("CoachView Component", () => {
         }),
       });
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox") as HTMLInputElement;
       await user.type(input, "Test message");
@@ -153,7 +153,7 @@ describe("CoachView Component", () => {
   describe("Message Display", () => {
     it("displays user messages in chat history", async () => {
       const user = userEvent.setup();
-      (global.fetch as any).mockResolvedValueOnce({
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           role: "assistant",
@@ -162,7 +162,7 @@ describe("CoachView Component", () => {
         }),
       });
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox");
       const sendButton = screen.getByRole("button", { name: /send/i });
@@ -179,7 +179,7 @@ describe("CoachView Component", () => {
       const user = userEvent.setup();
       const assistantResponse = "This is the coach's helpful response";
 
-      (global.fetch as any).mockResolvedValueOnce({
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           role: "assistant",
@@ -188,7 +188,7 @@ describe("CoachView Component", () => {
         }),
       });
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox");
       const sendButton = screen.getByRole("button", { name: /send/i });
@@ -203,7 +203,7 @@ describe("CoachView Component", () => {
 
     it("shows typing indicator while waiting for response", async () => {
       const user = userEvent.setup();
-      (global.fetch as any).mockImplementationOnce(
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(
         () =>
           new Promise((resolve) =>
             setTimeout(
@@ -221,7 +221,7 @@ describe("CoachView Component", () => {
           )
       );
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox");
       const sendButton = screen.getByRole("button", { name: /send/i });
@@ -242,7 +242,7 @@ describe("CoachView Component", () => {
   describe("Suggested Questions", () => {
     it("clicking suggested question sends it as message", async () => {
       const user = userEvent.setup();
-      (global.fetch as any).mockResolvedValueOnce({
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           role: "assistant",
@@ -251,7 +251,7 @@ describe("CoachView Component", () => {
         }),
       });
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const suggestedButtons = screen.getAllByRole("button");
       // Find a button that's not the send button
@@ -272,9 +272,9 @@ describe("CoachView Component", () => {
   describe("Error Handling", () => {
     it("displays error message when API request fails", async () => {
       const user = userEvent.setup();
-      (global.fetch as any).mockRejectedValueOnce(new Error("Network error"));
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("Network error"));
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox");
       const sendButton = screen.getByRole("button", { name: /send/i });
@@ -289,7 +289,7 @@ describe("CoachView Component", () => {
 
     it("shows rate limit error when API returns 429", async () => {
       const user = userEvent.setup();
-      (global.fetch as any).mockResolvedValueOnce({
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: false,
         status: 429,
         json: async () => ({
@@ -298,7 +298,7 @@ describe("CoachView Component", () => {
         }),
       });
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox");
       const sendButton = screen.getByRole("button", { name: /send/i });
@@ -313,7 +313,7 @@ describe("CoachView Component", () => {
 
     it("displays validation error for empty message", async () => {
       const user = userEvent.setup();
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox");
       const sendButton = screen.getByRole("button", { name: /send/i });
@@ -328,7 +328,7 @@ describe("CoachView Component", () => {
 
   describe("Clear History", () => {
     it("has clear history button", () => {
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const clearButton = screen.getByRole("button", { name: /clear|reset|new.*conversation/i });
       expect(clearButton).toBeInTheDocument();
@@ -336,7 +336,7 @@ describe("CoachView Component", () => {
 
     it("clears chat history when button clicked", async () => {
       const user = userEvent.setup();
-      (global.fetch as any).mockResolvedValueOnce({
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           role: "assistant",
@@ -345,7 +345,7 @@ describe("CoachView Component", () => {
         }),
       });
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       // Send a message first
       const input = screen.getByRole("textbox");
@@ -371,35 +371,35 @@ describe("CoachView Component", () => {
 
   describe("Accessibility", () => {
     it("chat container has role=log for live region announcements", () => {
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const logRegion = screen.getByRole("log");
       expect(logRegion).toBeInTheDocument();
     });
 
     it("messages have proper aria-labels identifying speaker", () => {
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const messages = screen.queryAllByLabelText(/you|coach|assistant|user/i);
       expect(messages.length).toBeGreaterThanOrEqual(0);
     });
 
     it("input has aria-label describing its purpose", () => {
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox");
       expect(input).toHaveAttribute("aria-label");
     });
 
     it("send button has descriptive aria-label", () => {
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const sendButton = screen.getByRole("button", { name: /send/i });
       expect(sendButton).toHaveAttribute("aria-label");
     });
 
     it("has semantic heading structure", () => {
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const headings = screen.queryAllByRole("heading");
       expect(headings.length).toBeGreaterThanOrEqual(1);
@@ -409,7 +409,7 @@ describe("CoachView Component", () => {
   describe("Edge Cases", () => {
     it("handles very long messages", async () => {
       const user = userEvent.setup();
-      (global.fetch as any).mockResolvedValueOnce({
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           role: "assistant",
@@ -418,7 +418,7 @@ describe("CoachView Component", () => {
         }),
       });
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const longMessage = "x".repeat(1000);
       const input = screen.getByRole("textbox");
@@ -434,7 +434,7 @@ describe("CoachView Component", () => {
 
     it("handles multiple rapid messages", async () => {
       const user = userEvent.setup();
-      (global.fetch as any).mockResolvedValue({
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
         ok: true,
         json: async () => ({
           role: "assistant",
@@ -443,7 +443,7 @@ describe("CoachView Component", () => {
         }),
       });
 
-      render(<CoachView profile={mockProfile} />);
+      render(<CoachView userProfile={mockProfile} />);
 
       const input = screen.getByRole("textbox");
       const sendButton = screen.getByRole("button", { name: /send/i });
