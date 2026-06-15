@@ -1,0 +1,6 @@
+{
+  "name": "Carbon Compass India",
+  "description": "Premium AI-powered sustainability and carbon-tracking platform tailored for Indian lifestyles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

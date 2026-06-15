@@ -1,0 +1,32 @@
+# ── Dependencies (installed fresh inside image) ──────────────────────────────
+node_modules/
+
+# ── Build outputs (produced inside image by builder stage) ───────────────────
+dist/
+
+# ── Environment / secrets (injected at runtime via Cloud Run env vars) ────────
+.env
+.env.*
+!.env.production.example
+
+# ── Git ───────────────────────────────────────────────────────────────────────
+.git/
+.gitignore
+
+# ── Development / IDE artifacts ───────────────────────────────────────────────
+.vscode/
+*.log
+__dev_server*
+metadata.json
+
+# ── Test files (not needed in production image) ───────────────────────────────
+src/**/*.test.*
+src/**/__tests__/
+server.test.ts
+src/e2e.test.tsx
+src/test-calculations.ts
+src/setupTests.ts
+coverage/
+
+# ── Backup files ─────────────────────────────────────────────────────────────
+*.bak

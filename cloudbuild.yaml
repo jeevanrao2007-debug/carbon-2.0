@@ -1,0 +1,65 @@
+# ── Cloud Build pipeline for Carbon Compass India ────────────────────────────
+# Triggered automatically on push to main (configure in Cloud Build console).
+# Required substitutions (set in trigger UI or pass via --substitutions flag):
+#   _REGION       — GCP region, e.g. asia-south1 (Mumbai) or us-central1
+#   _SERVICE_NAME — Cloud Run service name, e.g. carbon-compass-india
+#   _PROJECT_ID   — your GCP project ID (auto-populated as $PROJECT_ID)
+
+substitutions:
+  _REGION: asia-south1
+  _SERVICE_NAME: carbon-compass-india
+
+steps:
+  # Step 1: Build the Docker image and tag with short git SHA for traceability
+  - name: "gcr.io/cloud-builders/docker"
+    id: "build-image"
+    args:
+      - build
+      - "-t"
+      - "$_REGION-docker.pkg.dev/$PROJECT_ID/$_SERVICE_NAME/$_SERVICE_NAME:$SHORT_SHA"
+      - "-t"
+      - "$_REGION-docker.pkg.dev/$PROJECT_ID/$_SERVICE_NAME/$_SERVICE_NAME:latest"
+      - "."
+
+  # Step 2: Push both tags to Artifact Registry
+  - name: "gcr.io/cloud-builders/docker"
+    id: "push-image"
+    args:
+      - push
+      - "--all-tags"
+      - "$_REGION-docker.pkg.dev/$PROJECT_ID/$_SERVICE_NAME/$_SERVICE_NAME"
+
+  # Step 3: Deploy to Cloud Run
+  # - Injects GEMINI_API_KEY from Secret Manager (no plaintext secrets in YAML)
+  # - Sets NODE_ENV=production and ALLOWED_ORIGINS from substitution
+  # - min-instances=0 (scale to zero when idle, cost-efficient)
+  # - max-instances=10 (cap to control Gemini API costs)
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    id: "deploy-cloud-run"
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - "$_SERVICE_NAME"
+      - "--image=$_REGION-docker.pkg.dev/$PROJECT_ID/$_SERVICE_NAME/$_SERVICE_NAME:$SHORT_SHA"
+      - "--region=$_REGION"
+      - "--platform=managed"
+      - "--allow-unauthenticated"
+      - "--port=3000"
+      - "--memory=512Mi"
+      - "--cpu=1"
+      - "--min-instances=0"
+      - "--max-instances=10"
+      - "--set-secrets=GEMINI_API_KEY=GEMINI_API_KEY:latest"
+      - "--set-env-vars=NODE_ENV=production"
+
+# Store the built image in Artifact Registry
+images:
+  - "$_REGION-docker.pkg.dev/$PROJECT_ID/$_SERVICE_NAME/$_SERVICE_NAME:$SHORT_SHA"
+  - "$_REGION-docker.pkg.dev/$PROJECT_ID/$_SERVICE_NAME/$_SERVICE_NAME:latest"
+
+# Build timeout (Vite + esbuild build is fast, but 15 min is a safe ceiling)
+timeout: "900s"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
